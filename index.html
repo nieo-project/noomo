@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Noomo Image Search</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #0a0a0a;
+      color: #f5f5f5;
+      overflow-x: hidden;
+    }
+
+    /* Logo */
+    .logo {
+      font-size: 3.5rem;
+      font-weight: 800;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.1em;
+      margin-top: 4vh;
+    }
+    .logo span {
+      display: inline-block;
+      background: linear-gradient(90deg, #fff, #888);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .lens {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      border: 3px solid #aaa;
+      border-radius: 50%;
+      position: relative;
+    }
+    .lens::after {
+      content: "";
+      position: absolute;
+      bottom: -6px;
+      right: -6px;
+      width: 12px;
+      height: 3px;
+      background: #aaa;
+      transform: rotate(45deg);
+      border-radius: 3px;
+    }
+
+    /* Menu */
+    .menu-btn {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      background: #111;
+      border: 1px solid #333;
+      border-radius: 8px;
+      padding: 8px 12px;
+      cursor: pointer;
+      z-index: 1000;
+    }
+    .menu-box {
+      position: fixed;
+      top: 60px;
+      left: 20px;
+      background: #1a1a1a;
+      border: 1px solid #333;
+      border-radius: 12px;
+      padding: 12px;
+      width: 160px;
+      display: none;
+      z-index: 999;
+      box-shadow: 0 0 15px rgba(0,0,0,0.4);
+    }
+    .menu-box button {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      color: #eee;
+      padding: 8px;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      transition: 0.2s;
+    }
+    .menu-box button:hover {
+      background: #333;
+    }
+
+    /* Search box */
+    .search-box {
+      max-width: 600px;
+      margin: 2rem auto;
+      display: flex;
+      align-items: center;
+      background: #111;
+      border: 1px solid #333;
+      border-radius: 9999px;
+      padding: 0.5rem 1rem;
+      transition: all 0.25s ease;
+    }
+    .search-box:focus-within {
+      border-color: #999;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+    }
+    .search-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      padding: 0.75rem;
+      font-size: 1rem;
+      background: transparent;
+      color: #f5f5f5;
+    }
+    .search-button {
+      background: #222;
+      color: #eee;
+      font-weight: 600;
+      padding: 0.5rem 1.25rem;
+      border-radius: 9999px;
+      transition: 0.2s;
+    }
+    .search-button:hover {
+      background: #333;
+    }
+
+    /* Image grid */
+    .image-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 12px;
+      max-width: 1000px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+    .image-item {
+      position: relative;
+      overflow: hidden;
+      border-radius: 12px;
+      cursor: pointer;
+      border: 1px solid #222;
+    }
+    .image-item img {
+      width: 100%;
+      height: auto;
+      object-fit: cover;
+      display: block;
+      border-radius: 12px;
+    }
+    .download-btn {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background: white;
+      color: black;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      opacity: 0;
+      transition: 0.3s;
+      font-size: 0.85rem;
+      border: none;
+    }
+    .image-item:hover .download-btn {
+      opacity: 1;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 1rem;
+      color: #555;
+      font-size: 0.9rem;
+    }
+
+    /* Privacy Popup */
+    .popup {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: #1a1a1a;
+      border-radius: 12px;
+      padding: 20px;
+      width: 300px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.5);
+      display: none;
+      z-index: 2000;
+    }
+    .popup h2 {
+      font-size: 1.2rem;
+      margin-bottom: 10px;
+    }
+    .popup p {
+      font-size: 0.9rem;
+      color: #ccc;
+      line-height: 1.4;
+    }
+    .close-popup {
+      position: absolute;
+      top: 8px;
+      right: 12px;
+      background: transparent;
+      border: none;
+      color: #888;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Menu Button -->
+  <button class="menu-btn">☰</button>
+
+  <!-- Menu Box -->
+  <div class="menu-box" id="menuBox">
+    <button id="newTabBtn">New Tab</button>
+    <button id="privacyBtn">Privacy & Policy</button>
+    <button onclick="window.open('https://www.instagram.com/_fayizeeyy', '_blank')">Developer</button>
+  </div>
+
+  <!-- Logo -->
+  <div class="logo">
+    <span>n</span><span>O</span><span>O</span><span>m</span><div class="lens"></div>
+  </div>
+
+  <!-- Search Bar -->
+  <div class="search-box">
+    <label for="searchInput" class="sr-only">Search images</label>
+    <input id="searchInput" type="text" class="search-input" placeholder="Search images on Noomo..." />
+    <button id="searchBtn" class="search-button">Search</button>
+  </div>
+
+  <!-- Results -->
+  <div id="results" class="image-grid"></div>
+
+  <footer>© 2025 Noomo.in — image search powered by Unsplash</footer>
+
+  <!-- Privacy Popup -->
+  <div class="popup" id="privacyPopup">
+    <button class="close-popup" id="closePopup">×</button>
+    <h2>Privacy & Policy</h2>
+    <p>Noomo respects your privacy. We don’t collect or store any personal data. All images are powered by Unsplash and shown for visual discovery only.</p>
+  </div>
+
+  <script>
+    const menuBtn = document.querySelector('.menu-btn');
+    const menuBox = document.getElementById('menuBox');
+    const privacyBtn = document.getElementById('privacyBtn');
+    const newTabBtn = document.getElementById('newTabBtn');
+    const popup = document.getElementById('privacyPopup');
+    const closePopup = document.getElementById('closePopup');
+    const resultsEl = document.getElementById('results');
+    const searchInput = document.getElementById('searchInput');
+    const searchBtn = document.getElementById('searchBtn');
+
+    // Menu open/close
+    menuBtn.onclick = (e) => {
+      e.stopPropagation();
+      menuBox.style.display = menuBox.style.display === 'block' ? 'none' : 'block';
+    };
+    document.addEventListener('click', (e) => {
+      if (!menuBox.contains(e.target) && e.target !== menuBtn) {
+        menuBox.style.display = 'none';
+      }
+    });
+
+    // Privacy popup
+    privacyBtn.onclick = () => (popup.style.display = 'block');
+    closePopup.onclick = () => (popup.style.display = 'none');
+
+    // New tab
+    newTabBtn.onclick = () => window.open('about:blank', '_blank');
+
+    // Image search
+    async function searchImages() {
+      const query = searchInput.value.trim();
+      if (!query) return;
+      if (query.toLowerCase() === 'nieo' || query.toLowerCase() === 'nieo.ai') {
+        window.open('https://nieo.ai', '_blank');
+        return;
+      }
+      resultsEl.innerHTML = `<p class='text-gray-400 text-center mt-6'>Searching for "<b>${query}</b>"...</p>`;
+      try {
+        const res = await fetch(`https://api.unsplash.com/search/photos?query=${encodeURIComponent(query)}&per_page=30&client_id=PisyscZw9Q035awPGOvht5dCcFijIjUrhG6vP4O8YjM`);
+        const data = await res.json();
+        if (data.results?.length) {
+          resultsEl.innerHTML = data.results.map(img => `
+            <div class="image-item">
+              <img src="${img.urls.small}" alt="${img.alt_description || query}">
+              <a href="${img.urls.small}" download class="download-btn">Download</a>
+            </div>
+          `).join('');
+        } else {
+          resultsEl.innerHTML = `<p class="text-gray-400 text-center mt-6">No images found. Try another search.</p>`;
+        }
+      } catch {
+        resultsEl.innerHTML = `<p class="text-red-500 text-center mt-6">⚠️ Error loading images. Try again.</p>`;
+      }
+    }
+
+    searchBtn.addEventListener('click', searchImages);
+    searchInput.addEventListener('keypress', e => { if (e.key === 'Enter') searchImages(); });
+  </script>
+</body>
+</html>
